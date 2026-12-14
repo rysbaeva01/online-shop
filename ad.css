@@ -264,6 +264,11 @@ body {
     font-size: 1.8rem;
     cursor: pointer;
     color: var(--text-muted);
+    line-height: 1;
+}
+
+.close-btn:hover {
+    color: var(--text-main);
 }
 
 .cart-items {
@@ -308,13 +313,18 @@ body {
     font-weight: bold;
 }
 
+.qty-btn:hover {
+    background: var(--border);
+}
+
 .remove-btn {
     background: none;
     border: none;
     color: var(--danger);
     cursor: pointer;
     margin-left: 5px;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
+    font-weight: bold;
 }
 
 .cart-footer {
@@ -344,6 +354,11 @@ body {
     font-size: 0.9rem;
 }
 
+.checkout-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
 .checkout-btn {
     background: var(--success);
     color: white;
@@ -354,11 +369,11 @@ body {
     font-weight: 600;
     cursor: pointer;
     margin-top: 5px;
+    transition: opacity 0.2s;
 }
 
 .checkout-btn:hover {
     opacity: 0.9;
-
 }
 
 /* Toast Notification */
@@ -375,6 +390,7 @@ body {
     opacity: 0;
     transition: all 0.3s;
     z-index: 300;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .toast.show {
