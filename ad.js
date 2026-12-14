@@ -1,5 +1,72 @@
+// Product catalog data
+const products = [
+    {
+        id: 1,
+        name: "Wireless Noise-Canceling Headphones",
+        category: "Audio",
+        price: 199.99,
+        description: "Active noise cancellation with 30-hour battery life and plush memory-foam ear cushions.",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80"
+    },
+    {
+        id: 2,
+        name: "Smart Fitness Watch Pro",
+        category: "Gadgets",
+        price: 149.50,
+        description: "Heart rate tracking, built-in GPS, sleep monitoring, and water resistance up to 50m.",
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80"
+    },
+    {
+        id: 3,
+        name: "Mechanical RGB Keyboard",
+        category: "Peripherals",
+        price: 89.99,
+        description: "Tactile brown mechanical switches with customizable per-key RGB backlighting.",
+        image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=500&q=80"
+    },
+    {
+        id: 4,
+        name: "USB-C 7-in-1 Multiport Hub",
+        category: "Accessories",
+        price: 39.99,
+        description: "Expand your laptop with 4K HDMI, 100W Power Delivery, USB 3.0, and SD card slots.",
+        image: "https://images.unsplash.com/photo-1625842268584-8f3296236761?w=500&q=80"
+    },
+    {
+        id: 5,
+        name: "Bluetooth Portable Speaker",
+        category: "Audio",
+        price: 79.00,
+        description: "360-degree immersive sound with punchy bass and IP67 dust/waterproof rating.",
+        image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500&q=80"
+    },
+    {
+        id: 6,
+        name: "Ergonomic Wireless Mouse",
+        category: "Peripherals",
+        price: 59.99,
+        description: "Sculpted design to reduce wrist strain with adjustable DPI and silent clicks.",
+        image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&q=80"
+    },
+    {
+        id: 7,
+        name: "Mini Drone with 4K Camera",
+        category: "Gadgets",
+        price: 299.00,
+        description: "Ultra-light foldable drone with 3-axis gimbal stabilization and 30-min flight time.",
+        image: "https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?w=500&q=80"
+    },
+    {
+        id: 8,
+        name: "Braided 100W Fast-Charging Cable",
+        category: "Accessories",
+        price: 19.99,
+        description: "Durable 2-meter nylon-braided USB-C to USB-C cable built for rapid charging.",
+        image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=500&q=80"
+    }
+];
+
 // Application state
-let products = [];
 let cart = JSON.parse(localStorage.getItem('store_cart')) || [];
 let currentCategory = 'All';
 let searchQuery = '';
@@ -19,21 +86,9 @@ const toast = document.getElementById('toast');
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
-    fetchProducts();
+    renderProducts();
     updateCartUI();
 });
-
-// Load products from backend
-async function fetchProducts() {
-    try {
-        const response = await fetch('/api/products');
-        products = await response.json();
-        renderProducts();
-    } catch (error) {
-        productsGrid.innerHTML = '<p>Failed to load products. Make sure the server is running.</p>';
-        console.error('Error:', error);
-    }
-}
 
 // Format currency
 function formatPrice(price) {
@@ -59,7 +114,7 @@ function renderProducts() {
     });
 
     if (filtered.length === 0) {
-        productsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No products found</p>';
+        productsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px 0;">No products found matching your search.</p>';
         return;
     }
 
@@ -179,41 +234,17 @@ categoryFilters.addEventListener('click', (e) => {
     renderProducts();
 });
 
-// Submit order to backend
-checkoutForm.addEventListener('submit', async (e) => {
+// Submit order
+checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const orderData = {
-        customer: {
-            name: document.getElementById('customerName').value,
-            phone: document.getElementById('customerPhone').value,
-            address: document.getElementById('customerAddress').value
-        },
-        items: cart,
-        total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    };
+    const customerName = document.getElementById('customerName').value.trim();
+    const orderId = Math.floor(100000 + Math.random() * 900000);
 
-    try {
-        const response = await fetch('/api/orders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(orderData)
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-            cart = [];
-            saveCart();
-            updateCartUI();
-            checkoutForm.reset();
-            toggleCart(false);
-            showToast(`Order #${result.orderId} placed successfully!`);
-        } else {
-            showToast(result.message || 'Failed to place order');
-        }
-    } catch (error) {
-        showToast('Network error while connecting to server');
-        console.error(error);
-    }
+    cart = [];
+    saveCart();
+    updateCartUI();
+    checkoutForm.reset();
+    toggleCart(false);
+    showToast(`Thank you, ${customerName}! Order #${orderId} placed successfully.`);
 });
