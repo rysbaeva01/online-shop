@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - TechStore</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/register.js" defer></script>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">
+            Tech<span>Store</span>
+        </a>
+
+        <a href="index.html" class="register-link">
+            Back to Shop
+        </a>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="form-page">
+
+        <h1>Create Account</h1>
+        <p>Register to become a TechStore customer.</p>
+
+        <form id="registerForm" class="register-form">
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" required minlength="2">
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required>
+
+            <label for="address">Shipping Address</label>
+            <input type="text" id="address" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password"
+                   required minlength="8">
+
+            <button type="submit" class="primary-btn">
+                Register
+            </button>
+
+        </form>
+
+        <p id="registerMessage"></p>
+
+    </section>
+
+</main>
+
+</body>
+</html>
