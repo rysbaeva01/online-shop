@@ -1,1 +1,89 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Online Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/shop-api.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">Tech<span>Store</span></a>
+
+            <div class="search-box">
+                <input type="text" id="searchInput"
+                       placeholder="Search products...">
+            </div>
+
+            <div class="header-actions">
+                <a href="register.html" class="register-link">Register</a>
+                <button class="cart-btn" id="openCartBtn">
+                    Cart <span class="cart-badge" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <h1>Welcome to TechStore!</h1>
+            <p>Discover the best technology and accessories.</p>
+        </section>
+
+        <div class="filters" id="categoryFilters">
+            <button class="filter-btn active" data-category="All">All</button>
+            <button class="filter-btn" data-category="Audio">Audio</button>
+            <button class="filter-btn" data-category="Gadgets">Gadgets</button>
+            <button class="filter-btn" data-category="Peripherals">Peripherals</button>
+            <button class="filter-btn" data-category="Accessories">Accessories</button>
+        </div>
+
+        <p id="pageMessage"></p>
+
+        <div class="products-grid" id="productsGrid">
+            Loading products...
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-btn" id="closeCartBtn">×</button>
+        </div>
+
+        <div class="cart-items" id="cartItems"></div>
+
+        <div class="cart-footer" id="cartFooter">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+
+            <form id="checkoutForm" class="checkout-form">
+                <input type="text" id="customerName"
+                       placeholder="Your name" required>
+
+                <input type="tel" id="customerPhone"
+                       placeholder="Phone number" required>
+
+                <input type="text" id="customerAddress"
+                       placeholder="Shipping address" required>
+
+                <button type="submit" class="checkout-btn">
+                    Place Order
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="toast" id="toast"></div>
+
+</body>
+</html>
+
