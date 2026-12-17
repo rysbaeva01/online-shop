@@ -6,20 +6,27 @@ import sqlite3
 import json
 import hashlib
 import secrets
+import os
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT / "shop.db"
+
+# On Render, set DB_PATH=/var/data/shop.db
+DB = Path(os.environ.get("DB_PATH", str(ROOT / "shop.db")))
+
 
 def connect_db():
+    DB.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
+
 def initialize_database():
     sql = (ROOT / "database.sql").read_text(encoding="utf-8")
     with connect_db() as conn:
         conn.executescript(sql)
+
 
 def hash_password(password):
     salt = secrets.token_bytes(16)
@@ -28,10 +35,30 @@ def hash_password(password):
     )
     return salt.hex() + ":" + hashed.hex()
 
+
 class ShopHandler(SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def end_headers(self):
+        self.send_header(
+            "Access-Control-Allow-Origin",
+            "https://rysbaeva01.github.io"
+        )
+        self.send_header(
+            "Access-Control-Allow-Methods",
+            "GET, POST, OPTIONS"
+        )
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "Content-Type"
+        )
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.end_headers()
 
     def send_json(self, status, data):
         response = json.dumps(data).encode("utf-8")
@@ -43,12 +70,19 @@ class ShopHandler(SimpleHTTPRequestHandler):
 
     def read_json(self):
         length = int(self.headers.get("Content-Length", 0))
-        if length > 1000000:
-            raise ValueError("Request too large")
-        return json.loads(self.rfile.read(length).decode("utf-8"))
+
+        if length <= 0 or length > 1000000:
+            raise ValueError("Invalid request size")
+
+        return json.loads(
+            self.rfile.read(length).decode("utf-8")
+        )
 
     def do_GET(self):
         path = urlparse(self.path).path
+
+        if path == "/api/health":
+            return self.send_json(200, {"status": "ok"})
 
         if path == "/api/products":
             with connect_db() as conn:
@@ -60,12 +94,9 @@ class ShopHandler(SimpleHTTPRequestHandler):
                 "products": [dict(p) for p in products]
             })
 
-        if path == "/api/health":
-            return self.send_json(200, {
-                "status": "ok"
-            })
-
-        return super().do_GET()
+        return self.send_json(404, {
+            "error": "Endpoint not found"
+        })
 
     def do_POST(self):
         path = urlparse(self.path).path
@@ -88,9 +119,9 @@ class ShopHandler(SimpleHTTPRequestHandler):
                 "error": "Invalid data"
             })
 
-        except sqlite3.Error:
+        except (sqlite3.Error, KeyError, TypeError):
             return self.send_json(500, {
-                "error": "Database error"
+                "error": "Server or database error"
             })
 
     def register_user(self, data):
@@ -128,6 +159,11 @@ class ShopHandler(SimpleHTTPRequestHandler):
     def create_order(self, data):
         customer = data.get("customer", {})
         items = data.get("items", [])
+
+        if not isinstance(customer, dict) or not isinstance(items, list):
+            return self.send_json(400, {
+                "error": "Invalid order data"
+            })
 
         name = str(customer.get("name", "")).strip()
         phone = str(customer.get("phone", "")).strip()
@@ -177,19 +213,20 @@ class ShopHandler(SimpleHTTPRequestHandler):
 
         return self.send_json(201, {
             "message": "Order successfully placed",
-            "order_id": order_ids[0],
+            "order_ids": order_ids,
             "user_id": user_id
         })
+
 
 if __name__ == "__main__":
     initialize_database()
 
-    print("TechStore server started!")
-    print("Open http://127.0.0.1:8000")
+    port = int(os.environ.get("PORT", 8000))
 
     server = ThreadingHTTPServer(
-        ("127.0.0.1", 8000),
+        ("0.0.0.0", port),
         ShopHandler
     )
 
+    print(f"TechStore server started on port {port}")
     server.serve_forever()
