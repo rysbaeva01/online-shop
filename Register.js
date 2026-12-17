@@ -2,7 +2,7 @@
 const registerForm = document.getElementById("registerForm");
 const registerMessage = document.getElementById("registerMessage");
 
-registerForm.addEventListener("submit", async event => {
+registerForm.addEventListener("submit", event => {
     event.preventDefault();
 
     const user = {
@@ -12,33 +12,46 @@ registerForm.addEventListener("submit", async event => {
         password: document.getElementById("password").value
     };
 
-    try {
-        const response = await fetch("/api/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(user)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error);
-        }
-
+    if (
+        user.name.length < 2 ||
+        !user.phone ||
+        !user.address ||
+        user.password.length < 8
+    ) {
         registerMessage.textContent =
-            "Registration successful! Welcome to TechStore.";
-
-        registerMessage.style.color = "green";
-
-        registerForm.reset();
-
-    } catch (error) {
-
-        registerMessage.textContent =
-            error.message || "Registration failed.";
+            "Please complete all fields correctly.";
 
         registerMessage.style.color = "red";
+        return;
     }
+
+    const users = JSON.parse(
+        localStorage.getItem("store_users") || "[]"
+    );
+
+    const phoneExists = users.some(
+        existingUser => existingUser.phone === user.phone
+    );
+
+    if (phoneExists) {
+        registerMessage.textContent =
+            "This phone number is already registered.";
+
+        registerMessage.style.color = "red";
+        return;
+    }
+
+    users.push(user);
+
+    localStorage.setItem(
+        "store_users",
+        JSON.stringify(users)
+    );
+
+    registerMessage.textContent =
+        "Registration successful! Welcome to TechStore.";
+
+    registerMessage.style.color = "green";
+
+    registerForm.reset();
 });
